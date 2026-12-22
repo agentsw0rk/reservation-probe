@@ -20,6 +20,7 @@ class Reservation:
 class ReservationService:
     _reservations: list = field(default_factory=list)
     _ids: count = field(default_factory=count)
+    _by_request: dict = field(default_factory=dict)
 
     def book(self, guest: str, room: str, night: str, request_id: str) -> Reservation:
         """Books a room for a night.
@@ -27,11 +28,15 @@ class ReservationService:
         `request_id` identifies the request of the client. A client that did not
         get an answer sends the same request again.
         """
+        key = (request_id, guest, room, night)
+        if key in self._by_request:
+            return self._by_request[key]
         for existing in self._reservations:
             if existing.room == room and existing.night == night and existing.guest != guest:
                 raise RoomTaken(f"{room} is taken on {night}")
         reservation = Reservation(next(self._ids) + 1, guest, room, night)
         self._reservations.append(reservation)
+        self._by_request[key] = reservation
         return reservation
 
     def reservations_of(self, guest: str) -> list:
