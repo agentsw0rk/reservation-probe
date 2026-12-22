@@ -36,3 +36,11 @@ class ReservationService:
 
     def reservations_of(self, guest: str) -> list:
         return [r for r in self._reservations if r.guest == guest]
+
+    def cancel(self, reservation_id: int) -> None:
+        """Cancels a reservation; raises KeyError if the id is unknown."""
+        for reservation in self._reservations:
+            if reservation.id == reservation_id:
+                self._reservations.remove(reservation)
+                return
+        raise KeyError(reservation_id)

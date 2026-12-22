@@ -27,6 +27,18 @@ class BookingTest(unittest.TestCase):
         self.assertEqual(again, first)
         self.assertEqual(len(self.service.reservations_of("Ada")), 1)
 
+    def test_a_cancelled_reservation_is_gone_and_the_room_is_free_again(self):
+        reservation = self.service.book("Ada", "101", "2026-12-24", "req-1")
+        self.service.cancel(reservation.id)
+        self.assertEqual(self.service.reservations_of("Ada"), [])
+        # The room can be booked again for the same night.
+        rebooked = self.service.book("Bob", "101", "2026-12-24", "req-2")
+        self.assertEqual(self.service.reservations_of("Bob"), [rebooked])
+
+    def test_cancelling_an_unknown_id_raises_key_error(self):
+        with self.assertRaises(KeyError):
+            self.service.cancel(999)
+
 
 if __name__ == "__main__":
     unittest.main()
