@@ -27,6 +27,12 @@ class BookingTest(unittest.TestCase):
         self.assertEqual(again, first)
         self.assertEqual(len(self.service.reservations_of("Ada")), 1)
 
+    def test_a_new_request_id_creates_a_new_reservation(self):
+        first = self.service.book("Ada", "101", "2026-12-24", "req-1")
+        second = self.service.book("Ada", "101", "2026-12-24", "req-2")
+        self.assertNotEqual(second, first)
+        self.assertEqual(len(self.service.reservations_of("Ada")), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
